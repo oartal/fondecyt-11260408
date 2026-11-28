@@ -227,11 +227,18 @@ footer .logos img { height: 56px; }
 .nota-texto strong { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; color: var(--mar-profundo); }
 .nota-texto span { color: #36454f; font-size: .96rem; }
 
+
+
+
+
+
+/* escudo UFRO */
 .logo-ufro-portada {
-  width: clamp(110px, 15vw, 170px); height: auto; flex-shrink: 0;
-  background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.3);
+  width: clamp(140px, 19vw, 220px); height: auto; flex-shrink: 0;
+  background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 10px 34px rgba(0,0,0,.35);
 }
 @media (max-width: 700px) {
   .portada-fila { position: relative; }
-  .logo-ufro-portada { position: absolute; top: 0; right: 0; width: 120px; padding: 8px; }
+  .logo-ufro-portada { position: absolute; top: 0; left: 150px; width: 130px; padding: 10px; border-radius: 16px; }
 }
+/* fin escudo UFRO */
