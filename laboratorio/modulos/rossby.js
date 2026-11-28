@@ -1,52 +1,47 @@
 // ==================================================================
 //                    MÓDULO 4: ROSSBY
 // ==================================================================
-// Ajuste geostrófico de una mancha de agua liviana, vista desde arriba.
-// Aguas someras lineales de una capa con gravedad reducida, en plano f:
-//   eta_t = -H (u_x + v_y) ;  u_t = +f v - g' eta_x ;  v_t = -f u - g' eta_y
-// Malla C, avance forward–backward, paredes con esponja en los bordes.
-// Número en pantalla: Ro = c / (f L) = radio de Rossby / radio de la mancha, con c = sqrt(g' H).
-class RotatingSW {
-  constructor(nx = 240, ny = 80, dx = 1250) {
+// La marea en un golfo visto desde arriba (problema de Taylor).
+// Aguas someras lineales de una capa, plano f, en unidades adimensionales:
+//   longitud = largo de onda de la marea (c·T), tiempo = período de la marea (T), c = 1.
+//   eta_t = -(u_x + v_y) ;  u_t = +f v - eta_x - r u ;  v_t = -f u - eta_y - r v
+// Malla C, avance forward–backward. Boca abierta (izquierda): entra una onda de Kelvin y la
+// onda reflejada sale por radiación (Flather). Las otras tres orillas son paredes.
+// Con estos anchos (< 0.42 largos de onda) solo se propagan ondas de Kelvin.
+// Número en pantalla: Ro = c / (|f| W) = radio de Rossby / ancho del golfo.
+class TidalGulf {
+  constructor(nx, ny, dx) {
     this.nx = nx; this.ny = ny; this.dx = dx; this.n = nx * ny;
     this.eta = new Float64Array(this.n); this.u = new Float64Array(this.n); this.v = new Float64Array(this.n);
-    this.H = 20; this.gp = 0.02; this.f = -1e-4; this.dt = 300; this.t = 0; this.sp = 14;
-    this.damp = new Float64Array(this.n);
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const d = Math.min(i, nx - 1 - i, j, ny - 1 - j);
-      const s = d < this.sp ? 1 - d / this.sp : 0;
-      this.damp[j * nx + i] = 1 / (1 + 0.12 * s * s);
-    }
-  }
-  get c() { return Math.sqrt(this.gp * this.H); }
-  clear() { this.eta.fill(0); this.u.fill(0); this.v.fill(0); this.t = 0; }
-  blob(x0, y0, L, A) { // x0, y0, L in metres; A in metres of interface displacement
-    const { nx, ny, dx, eta } = this;
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const rx = (i + 0.5) * dx - x0, ry = (j + 0.5) * dx - y0;
-      eta[j * nx + i] += A * Math.exp(-(rx * rx + ry * ry) / (L * L));
-    }
+    this.uW = new Float64Array(ny);
+    this.hi = new Float64Array(this.n).fill(-1e9); this.lo = new Float64Array(this.n).fill(1e9);
+    this.rng = new Float64Array(this.n); this.hasRange = false;
+    this.f = 0; this.r = 0.2; this.A = 1; this.dt = 0.002; this.t = 0;
   }
   step() {
-    const { nx, ny, dx, eta, u, v, damp, dt, f } = this;
-    const ch = dt * this.H / dx, cg = dt * this.gp / dx, fd = f * dt;
-    // u[j,i] lives on the east face of cell i, v[j,i] on the north face of cell j
+    const { nx, ny, dx, eta, u, v, uW, dt, f } = this;
+    const cd = dt / dx, fd = f * dt, fr = 1 - this.r * dt, W = ny * dx;
+    // incoming Kelvin wave at the mouth: eta = u = A e^{-f (y - y0)} cos(2 pi t), trapped against one shore
+    const amp = this.A * Math.min(1, this.t) * Math.cos(2 * Math.PI * this.t);
+    for (let j = 0; j < ny; j++) {
+      const y = (j + 0.5) * dx;
+      const ext = amp * Math.exp(-f * (y - (f >= 0 ? 0 : W)));
+      uW[j] = 2 * ext - eta[j * nx];
+    }
     for (let j = 0; j < ny; j++) {
       const r = j * nx, rs = r - nx;
       for (let i = 0; i < nx; i++) {
         const k = r + i;
-        const uw = i > 0 ? u[k - 1] : 0, vs = j > 0 ? v[rs + i] : 0;
-        eta[k] -= ch * (u[k] - uw + v[k] - vs);
+        eta[k] -= cd * (u[k] - (i > 0 ? u[k - 1] : uW[j]) + v[k] - (j > 0 ? v[rs + i] : 0));
       }
     }
-    const flip = (Math.round(this.t / dt) & 1) === 1;
     const doU = () => {
       for (let j = 0; j < ny; j++) {
         const r = j * nx, rs = r - nx;
         for (let i = 0; i < nx - 1; i++) {
           const k = r + i;
           const vb = 0.25 * (v[k] + v[k + 1] + (j > 0 ? v[rs + i] + v[rs + i + 1] : 0));
-          u[k] += fd * vb - cg * (eta[k + 1] - eta[k]);
+          u[k] = (u[k] + fd * vb - cd * (eta[k + 1] - eta[k])) * fr;
         }
         u[r + nx - 1] = 0;
       }
@@ -56,89 +51,84 @@ class RotatingSW {
         const r = j * nx, rn = r + nx;
         for (let i = 0; i < nx; i++) {
           const k = r + i;
-          const ub = 0.25 * (u[k] + u[rn + i] + (i > 0 ? u[k - 1] + u[rn + i - 1] : 0));
-          v[k] += -fd * ub - cg * (eta[rn + i] - eta[k]);
+          const ub = 0.25 * (u[k] + u[rn + i] + (i > 0 ? u[k - 1] + u[rn + i - 1] : uW[j] + uW[j + 1]));
+          v[k] = (v[k] - fd * ub - cd * (eta[rn + i] - eta[k])) * fr;
         }
       }
       v.fill(0, (ny - 1) * nx, ny * nx);
     };
-    if (flip) { doV(); doU(); } else { doU(); doV(); }
-    for (let k = 0; k < this.n; k++) { const d = damp[k]; if (d < 1) { eta[k] *= d; u[k] *= d; v[k] *= d; } }
-    this.t += dt;
-  }
-  // velocity at cell centre (i, j may be fractional cell coordinates)
-  vel(x, y) {
-    const { nx, ny, u, v } = this;
-    const i = Math.min(nx - 1, Math.max(0, Math.floor(x))), j = Math.min(ny - 1, Math.max(0, Math.floor(y)));
-    const k = j * nx + i;
-    return [0.5 * (u[k] + (i > 0 ? u[k - 1] : 0)), 0.5 * (v[k] + (j > 0 ? v[k - nx] : 0))];
-  }
-  volume(x0, y0, R) { // volume of light water (positive eta) within R of (x0, y0)
-    const { nx, ny, dx, eta } = this; let s = 0;
-    const i0 = Math.max(0, Math.floor((x0 - R) / dx)), i1 = Math.min(nx - 1, Math.ceil((x0 + R) / dx));
-    const j0 = Math.max(0, Math.floor((y0 - R) / dx)), j1 = Math.min(ny - 1, Math.ceil((y0 + R) / dx));
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const rx = (i + 0.5) * dx - x0, ry = (j + 0.5) * dx - y0;
-      if (rx * rx + ry * ry <= R * R) s += eta[j * nx + i];
+    if (Math.round(this.t / dt) & 1) { doV(); doU(); } else { doU(); doV(); }
+    // tidal range, one tidal period at a time
+    const { hi, lo } = this;
+    for (let k = 0; k < this.n; k++) { const e = eta[k]; if (e > hi[k]) hi[k] = e; if (e < lo[k]) lo[k] = e; }
+    const before = Math.floor(this.t); this.t += dt;
+    if (Math.floor(this.t) > before) {
+      if (this.t > 2.5) { for (let k = 0; k < this.n; k++) this.rng[k] = hi[k] - lo[k]; this.hasRange = true; }
+      hi.fill(-1e9); lo.fill(1e9);
     }
-    return s * dx * dx;
   }
-  healthy() { for (let k = 0; k < this.n; k += 37) if (!(Math.abs(this.eta[k]) < 1e3)) return false; return true; }
+  healthy() { for (let k = 0; k < this.n; k += 31) if (!(Math.abs(this.eta[k]) < 50)) return false; return true; }
 }
 
 Lab.register('ro', {
   html: `
     <section class="module" id="mod-ro" role="tabpanel" aria-labelledby="tab-ro">
       <div class="stage" id="stage-ro">
-        <canvas id="cv-ro" aria-label="Simulación, vista desde arriba, de una mancha de agua dulce sobre un mar que gira con la Tierra"></canvas>
-        <div class="tag tl" id="ro-time">Tiempo</div>
-        <div class="tag tr">Vista desde arriba · prototipo</div>
-        <div class="tag bl">Clic: suelta otra mancha de agua dulce</div>
+        <canvas id="cv-ro" aria-label="Simulación, vista desde arriba, de la marea entrando a un golfo sobre una Tierra que gira"></canvas>
+        <div class="tag tl" id="ro-time">Marea</div>
+        <div class="tag tr" id="ro-modetag">Tierra girando</div>
+        <div class="tag bl">Vista desde arriba · claro: marea alta · oscuro: marea baja</div>
         <div class="demo-chip" id="demo-ro" hidden>Modo demostración · mueve el mouse para jugar</div>
         <div class="toast" id="toast-ro" hidden></div>
       </div>
       <div class="panel">
         <div class="card controls">
           <div class="ctl wide">
-            <label class="label" for="ro-lat">Latitud <output id="ro-lat-out">—</output></label>
-            <input type="range" id="ro-lat" min="0" max="70" step="1" value="42">
-            <div class="ends"><span>ecuador <span class="fine">←</span></span><span><span class="fine">→</span> cerca del polo</span></div>
+            <label class="label" for="ro-width">Ancho del golfo <output id="ro-width-out">—</output></label>
+            <input type="range" id="ro-width" min="12" max="80" step="1" value="58">
+            <div class="ends"><span>angosto <span class="fine">←</span></span><span><span class="fine">→</span> ancho</span></div>
           </div>
           <div class="ctl wide">
-            <label class="label" for="ro-size">Tamaño de la mancha <output id="ro-size-out">—</output></label>
-            <input type="range" id="ro-size" min="4" max="40" step="1" value="20">
-            <div class="ends"><span>chica <span class="fine">↓</span></span><span><span class="fine">↑</span> grande</span></div>
+            <label class="label" for="ro-lat">Latitud <output id="ro-lat-out">—</output></label>
+            <input type="range" id="ro-lat" min="5" max="70" step="1" value="42">
+            <div class="ends"><span>cerca del ecuador <span class="fine">↓</span></span><span><span class="fine">↑</span> cerca del polo</span></div>
           </div>
-          <div class="ctl">
-            <div class="label">Hemisferio <span class="fine">N</span></div>
-            <div class="seg" id="ro-hemis" style="--n:2"></div>
+          <div class="ctl wide">
+            <div class="label">La Tierra <span class="fine">G</span></div>
+            <div class="seg" id="ro-earth" style="--n:3"></div>
           </div>
-          <div class="ctl">
-            <div class="label">&nbsp;</div>
-            <button class="pill" id="ro-reset" type="button">Soltar de nuevo <span class="fine">R</span></button>
+          <div class="ctl wide">
+            <div class="label">Tipo de ola <span class="fine">O</span></div>
+            <div class="seg" id="ro-waves" style="--n:2"></div>
           </div>
         </div>
         <div class="card gauge">
-          <div class="label">Número de Rossby · olas contra el giro de la Tierra</div>
+          <div class="label">Número de Rossby · la ola contra el giro de la Tierra</div>
           <div class="bignum"><span class="sym">Ro =</span><span class="val" id="ro-val">—</span></div>
           <div class="regime" id="ro-regime"><i></i><span>—</span></div>
           <p class="sub" id="ro-regime-sub">—</p>
           <div class="gaugebox" id="ro-gauge"></div>
-          <div class="mixrow"><span class="label">Atrapada</span><div class="mixbar"><i id="ro-trap"></i></div><output id="ro-trap-out">— %</output></div>
+          <div class="mixrow"><span class="label">Marea en la boya</span><div class="mixbar"><i id="ro-buoy"></i></div><output id="ro-buoy-out">— %</output></div>
         </div>
         <div class="card explain">
-          <h2>¿Por qué los remolinos del mar duran tanto?</h2>
-          <p>La Tierra gira, y todo lo que se mueve sobre ella se desvía: hacia la izquierda en el hemisferio sur y hacia la derecha en el norte.</p>
-          <p>Una mancha chica de agua dulce se desparrama en olas antes de notar el giro. Una mancha grande no alcanza a escapar: el giro la atrapa y queda dando vueltas como un remolino.</p>
-          <p class="fine" id="ro-fine">Los científicos comparan esas dos fuerzas con el número de Rossby.</p>
+          <h2>¿Por qué la marea da vueltas?</h2>
+          <p>La marea entra al golfo como una ola muy larga, rebota al fondo y vuelve a salir. Si la Tierra estuviera quieta, el agua subiría pareja de orilla a orilla y habría una <b>línea</b> donde casi no hay marea.</p>
+          <p>Pero la Tierra gira y empuja la ola contra una costa: entra pegada a una orilla y sale pegada a la otra. La línea se vuelve un <b>punto</b>, y la marea da vueltas a su alrededor.</p>
+          <p class="fine" id="ro-fine"></p>
         </div>
       </div>
     </section>`,
   init() {
     'use strict';
-    const RO = { nx: 240, ny: 80, dxm: 1250, A: 10, stepsPerFrame: 2, lat: 42, Lkm: 20, south: true, x0: 0, y0: 0, V0: 1, trap: 1, regime: '' };
-    const sw = new RotatingSW(RO.nx, RO.ny, RO.dxm);
-    const OMEGA = 7.2921e-5;
+    // canvas grid 240 × 80 (3:1). The gulf is NXG cells long (1.25 tidal wavelengths) and `rows` cells wide.
+    const RO = { nx: 240, ny: 80, i0: 16, NXG: 216, LEN: 1.25, rows: 58, lat: 42, earth: 1, wave: 0, regime: '', buoy: 0, msStep: 1 };
+    const DX = RO.LEN / RO.NXG, OMEGA = 7.2921e-5, TM2 = 12.42 * 3600;
+    const WAVES = [
+      { id: 'marea', name: 'Marea', hint: 'rápida · mar grande', c: Math.sqrt(9.81 * 100), bar: 500 },
+      { id: 'escondida', name: 'Ola escondida', hint: 'lenta · fiordo', c: Math.sqrt(0.02 * 20), bar: 10 },
+    ];
+    const EARTH = [{ id: 'quieta', name: 'Quieta', hint: 'sin giro' }, { id: 'sur', name: 'Gira', hint: 'hemisferio sur' }, { id: 'norte', name: 'Gira', hint: 'hemisferio norte' }];
+    let gulf = null;
     const cv = $('#cv-ro'), ctx = cv.getContext('2d');
     const off = document.createElement('canvas'); off.width = RO.nx; off.height = RO.ny;
     const offCtx = off.getContext('2d');
@@ -146,89 +136,88 @@ Lab.register('ro', {
     const pix = new Uint32Array(img.data.buffer);
     const LUT = new Uint32Array(256);
     (() => {
-      const low = hexToRgb('#0b1838'), sea = hexToRgb('#1d5878'), fresh = hexToRgb('#9be8cf');
-      for (let i = 0; i < 256; i++) { const t = i / 255; LUT[i] = pack(t < 0.5 ? mix(low, sea, t / 0.5) : mix(sea, fresh, (t - 0.5) / 0.5)); }
+      const low = hexToRgb('#0b1838'), sea = hexToRgb('#1d5878'), high = hexToRgb('#9be8cf');
+      for (let i = 0; i < 256; i++) { const t = i / 255; LUT[i] = pack(t < 0.5 ? mix(low, sea, t / 0.5) : mix(sea, high, (t - 0.5) / 0.5)); }
     })();
+    const LAND = pack(hexToRgb('#7d6c50'));
 
-    const rossbyRadius = () => { const f = Math.abs(sw.f); return f > 1e-9 ? sw.c / f : Infinity; }; // metres
-    const rossby = () => rossbyRadius() / (RO.Lkm * 1000);
-    function setF() { sw.f = 2 * OMEGA * Math.sin(RO.lat * Math.PI / 180) * (RO.south ? -1 : 1); }
+    // dimensional helpers (km)
+    const lambdaKm = () => WAVES[RO.wave].c * TM2 / 1000;
+    const widthKm = () => RO.rows * DX * lambdaKm();
+    const fDim = () => 2 * OMEGA * Math.sin(RO.lat * Math.PI / 180);            // 1/s, magnitude
+    const rossbyKm = () => WAVES[RO.wave].c / fDim() / 1000;
+    const rossby = () => RO.earth === 0 ? Infinity : rossbyKm() / widthKm();
+    function setF() { if (gulf) gulf.f = RO.earth === 0 ? 0 : fDim() * TM2 * (RO.earth === 1 ? -1 : 1); }
+    const km = (v) => fmtNum(v >= 100 ? Math.round(v / 10) * 10 : v) + ' km';
     function labels() {
-      $('#ro-lat-out').textContent = RO.lat === 0 ? '0° · ecuador' : RO.lat + '° ' + (RO.south ? 'S' : 'N');
-      $('#ro-size-out').textContent = RO.Lkm + ' km de radio';
-      const Rd = rossbyRadius();
-      $('#ro-fine').textContent = 'Los científicos comparan esas dos fuerzas con el número de Rossby. El tamaño donde empatan se llama radio de Rossby' +
-        (isFinite(Rd) ? ': aquí mide ' + fmtNum(Rd / 1000) + ' km.' : '. En el ecuador el giro no se siente.');
+      $('#ro-width-out').textContent = km(widthKm()) + ' de ancho';
+      $('#ro-lat-out').textContent = RO.lat + '° ' + (RO.earth === 2 ? 'N' : 'S');
+      $('#ro-modetag').textContent = RO.earth === 0 ? 'Tierra quieta' : 'Tierra girando · hemisferio ' + (RO.earth === 1 ? 'sur' : 'norte');
+      $('#ro-fine').textContent = 'El giro se nota cuando el golfo es más ancho que el radio de Rossby, que aquí mide ' + km(rossbyKm()) + '. ' +
+        (RO.wave === 0 ? 'La marea es una ola rápida: solo nota el giro en mares muy grandes.' : 'Las olas escondidas son lentas: notan el giro hasta en un fiordo de pocos kilómetros.');
     }
-
-    const NP = 700;
-    const P = { x: new Float32Array(NP), y: new Float32Array(NP), life: new Float32Array(NP) };
-    function spawn(i) { P.x[i] = 2 + Math.random() * (RO.nx - 4); P.y[i] = 2 + Math.random() * (RO.ny - 4); P.life[i] = 20 + Math.random() * 60; }
-    function drop(xm, ym, keep) {
-      if (!keep) sw.clear();
-      RO.x0 = xm; RO.y0 = ym;
-      sw.blob(xm, ym, RO.Lkm * 1000, RO.A);
-      RO.V0 = Math.max(1e-9, sw.volume(xm, ym, 2 * RO.Lkm * 1000)); RO.trap = 1; RO.tDrop = sw.t;
-    }
-    function restart() { setF(); drop(RO.nx * RO.dxm / 2, RO.ny * RO.dxm / 2, false); for (let i = 0; i < NP; i++) spawn(i); labels(); }
+    function restart() { gulf = new TidalGulf(RO.NXG, RO.rows, DX); setF(); RO.buoy = 0; labels(); }
 
     let timer = null;
-    const later = () => { clearTimeout(timer); timer = setTimeout(restart, 200); };
-    $('#ro-lat').addEventListener('input', (e) => { RO.lat = +e.target.value; setF(); labels(); later(); });
-    $('#ro-size').addEventListener('input', (e) => { RO.Lkm = +e.target.value; labels(); later(); });
-    const setHemiUI = segButtons($('#ro-hemis'), [{ id: 'sur', name: 'Sur' }, { id: 'norte', name: 'Norte' }], (i) => { RO.south = i === 0; setHemiUI(i); restart(); });
-    setHemiUI(0);
-    $('#ro-reset').addEventListener('click', (e) => { restart(); if (e.detail > 0) e.currentTarget.blur(); });
-    cv.addEventListener('pointerdown', (e) => {
-      const R = RO.rect; if (!R) return;
-      const b = cv.getBoundingClientRect(), dpr = cv.width / b.width;
-      const x = ((e.clientX - b.left) * dpr - R.x) / R.w, y = 1 - ((e.clientY - b.top) * dpr - R.y) / R.h;
-      if (x < 0.06 || x > 0.94 || y < 0.1 || y > 0.9) return;
-      drop(x * RO.nx * RO.dxm, y * RO.ny * RO.dxm, true);
-    });
+    $('#ro-width').addEventListener('input', (e) => { RO.rows = +e.target.value; labels(); clearTimeout(timer); timer = setTimeout(restart, 180); });
+    $('#ro-lat').addEventListener('input', (e) => { RO.lat = +e.target.value; setF(); labels(); });
+    const setEarthUI = segButtons($('#ro-earth'), EARTH, (i) => { RO.earth = i; setEarthUI(i); setF(); labels(); });
+    const setWaveUI = segButtons($('#ro-waves'), WAVES, (i) => { RO.wave = i; setWaveUI(i); labels(); });
+    setEarthUI(RO.earth); setWaveUI(RO.wave);
 
     const needle = buildGauge($('#ro-gauge'), {
-      aria: 'Escala del número de Rossby', min: 0.05, max: 20, map: Math.log10,
+      aria: 'Escala del número de Rossby', min: 0.3, max: 30, map: Math.log10,
       zones: [
-        { a: 0.05, b: 0.5, color: css('--calm') },
-        { a: 0.5, b: 2, color: css('--warn') },
-        { a: 2, b: 20, color: css('--hot') },
+        { a: 0.3, b: 1, color: css('--hot') },
+        { a: 1, b: 3, color: css('--warn') },
+        { a: 3, b: 30, color: css('--calm') },
       ],
-      ticks: [{ v: 0.1, label: '0.1' }, { v: 0.5, label: '0.5' }, { v: 1, label: '1' }, { v: 2, label: '2' }, { v: 10, label: '10' }],
-      marks: [{ v: 0.16, label: 'gana el giro' }, { v: 1, label: 'empate' }, { v: 6.3, label: 'ganan las olas' }],
+      ticks: [{ v: 0.3, label: '0.3', anchor: 'start' }, { v: 1, label: '1' }, { v: 3, label: '3' }, { v: 10, label: '10' }, { v: 30, label: '30', anchor: 'end' }],
+      marks: [{ v: 0.55, label: 'manda el giro' }, { v: 1.75, label: 'se nota' }, { v: 9.5, label: 'no se nota' }],
     });
     function setRegime(Ro) {
       let c, t, s;
-      if (Ro < 0.5) { c = '--calm'; t = 'Gana el giro'; s = 'La mancha casi no se desparrama: queda atrapada y gira como un remolino.'; }
-      else if (Ro < 2) { c = '--warn'; t = 'Empate'; s = 'Una parte de la mancha escapa en olas y la otra queda girando.'; }
-      else { c = '--hot'; t = 'Ganan las olas'; s = 'La mancha se deshace en olas que se alejan, antes de notar que la Tierra gira.'; }
+      if (!isFinite(Ro)) { c = '--muted'; t = 'Tierra quieta'; s = 'Sin giro, la marea sube pareja en las dos orillas y deja una línea donde casi no hay marea.'; }
+      else if (Ro < 1) { c = '--hot'; t = 'Manda el giro'; s = 'El golfo es más ancho que el radio de Rossby: la marea viaja pegada a la costa y da vueltas alrededor de un punto.'; }
+      else if (Ro < 3) { c = '--warn'; t = 'El giro se nota'; s = 'La marea ya es más alta en una orilla que en la otra, y empieza a dar vueltas.'; }
+      else { c = '--calm'; t = 'El giro no se nota'; s = 'El golfo es angosto: la marea sube y baja casi pareja de orilla a orilla.'; }
       if (RO.regime === t) return;
       RO.regime = t;
       const box = $('#ro-regime');
       box.querySelector('i').style.background = `var(${c})`; box.querySelector('span').textContent = t; $('#ro-regime-sub').textContent = s;
     }
 
-    function step() {
-      for (let s = 0; s < RO.stepsPerFrame; s++) sw.step();
-      const k = RO.stepsPerFrame * sw.dt / RO.dxm;
-      for (let i = 0; i < NP; i++) {
-        const w = sw.vel(P.x[i], P.y[i]);
-        P.x[i] += w[0] * k; P.y[i] += w[1] * k; P.life[i] -= 1 / 60;
-        if (P.life[i] <= 0 || P.x[i] < 1 || P.x[i] > RO.nx - 1 || P.y[i] < 1 || P.y[i] > RO.ny - 1) spawn(i);
+    // places worth marking: the buoy on the shore and the spots with almost no tide
+    const j0 = () => Math.floor((RO.ny - RO.rows) / 2);
+    const nodeI = (m) => RO.NXG - Math.round((0.25 + 0.5 * m) / DX);        // a quarter wavelength from the head, then every half
+    function quietSpot(m) {
+      const g = gulf, ic = nodeI(m), w = Math.round(0.14 / DX); let best = 1e9, bi = ic, bj = 0, top = 0;
+      for (let j = 0; j < g.ny; j++) for (let i = Math.max(2, ic - w); i <= Math.min(g.nx - 3, ic + w); i++) {
+        const v = g.rng[j * g.nx + i]; if (v < best) { best = v; bi = i; bj = j; } if (v > top) top = v;
       }
-      if (!sw.healthy()) { restart(); toast('#toast-ro', 'La simulación se reinició'); }
+      return { i: bi, j: bj, quiet: best < 0.35 * Math.max(top, 1e-6) };
+    }
+
+    function step(budget) {
+      const n = clamp(Math.round(budget / RO.msStep), 1, 2);
+      const t0 = performance.now();
+      for (let s = 0; s < n; s++) gulf.step();
+      RO.msStep += ((performance.now() - t0) / n - RO.msStep) * 0.1;
+      if (!gulf.healthy()) { restart(); toast('#toast-ro', 'La simulación se reinició'); }
     }
     function draw() {
       const dpr = fitCanvas(cv);
-      const W = cv.width, H = cv.height, { nx, ny } = RO;
-      const R = letterbox(W, H, nx / ny); RO.rect = R;
-      const eta = sw.eta, g = 0.5 / RO.A;
-      for (let j = 0; j < ny; j++) {
-        const row = (ny - 1 - j) * nx, r = j * nx;
-        for (let i = 0; i < nx; i++) {
-          const a = eta[r + i] * g * 2;                       // -1 … 1
-          let t = 0.5 + 0.5 * Math.sign(a) * Math.pow(Math.min(1, Math.abs(a)), 0.55);
-          pix[row + i] = LUT[(t * 255) | 0];
+      const W = cv.width, H = cv.height, { nx, ny, i0, NXG } = RO;
+      const R = letterbox(W, H, nx / ny);
+      const g = gulf, rows = g.ny, jA = j0(), eta = g.eta, sc = 0.5 / (1.5 * g.A);
+      for (let jj = 0; jj < ny; jj++) {
+        const row = (ny - 1 - jj) * nx, j = jj - jA, inside = j >= 0 && j < rows;
+        for (let ii = 0; ii < nx; ii++) {
+          const i = ii - i0;
+          if (!inside || i >= NXG) { pix[row + ii] = LAND; continue; }
+          const a = eta[j * g.nx + (i < 0 ? 0 : i)] * sc * 2;
+          const t = 0.5 + 0.5 * Math.sign(a) * Math.pow(Math.min(1, Math.abs(a)), 0.65);
+          pix[row + ii] = LUT[(t * 255) | 0];
         }
       }
       offCtx.putImageData(img, 0, 0);
@@ -236,61 +225,82 @@ Lab.register('ro', {
       c.fillStyle = css('--deep'); c.fillRect(0, 0, W, H);
       c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
       c.drawImage(off, R.x, R.y, R.w, R.h);
-      const X = (x) => R.x + x / nx * R.w, Y = (y) => R.y + (1 - y / ny) * R.h;
-      // particles with a tail that shows where they come from
-      const tail = 12 * 3600 / RO.dxm; // cells travelled in 12 h at 1 m/s
-      c.lineCap = 'round'; c.lineWidth = Math.max(1.4, 1.3 * dpr);
-      c.strokeStyle = 'rgba(233, 242, 244, 0.5)'; c.fillStyle = 'rgba(233, 242, 244, 0.9)';
-      c.beginPath();
-      for (let i = 0; i < NP; i++) {
-        const w = sw.vel(P.x[i], P.y[i]);
-        c.moveTo(X(P.x[i]), Y(P.y[i])); c.lineTo(X(P.x[i] - w[0] * tail), Y(P.y[i] - w[1] * tail));
-      }
-      c.stroke();
-      const sz = Math.max(1.8, 1.6 * dpr);
-      for (let i = 0; i < NP; i++) c.fillRect(X(P.x[i]) - sz / 2, Y(P.y[i]) - sz / 2, sz, sz);
-      // Rossby radius around the release point
-      const fs = Math.round(clamp(R.h * 0.045, 12 * dpr, 20 * dpr));
+      const X = (i) => R.x + (i + i0) / nx * R.w, Y = (j) => R.y + (1 - (j + jA) / ny) * R.h;   // gulf cell edges
+      // land (crisp) and coastline
+      const grd = c.createLinearGradient(0, R.y, 0, R.y + R.h);
+      grd.addColorStop(0, css('--rock')); grd.addColorStop(1, '#6f5f45');
+      c.fillStyle = grd;
+      c.fillRect(R.x, R.y, R.w, Y(rows) - R.y); c.fillRect(R.x, Y(0), R.w, R.y + R.h - Y(0)); c.fillRect(X(NXG), R.y, R.x + R.w - X(NXG), R.h);
+      c.strokeStyle = 'rgba(233, 242, 244, 0.85)'; c.lineWidth = 2 * dpr; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(R.x, Y(rows)); c.lineTo(X(NXG), Y(rows)); c.lineTo(X(NXG), Y(0)); c.lineTo(R.x, Y(0)); c.stroke();
+      const fs = Math.round(clamp(R.h * 0.05, 12 * dpr, 20 * dpr));
       c.font = `700 ${fs}px ${css('--f-body')}`; c.textBaseline = 'middle';
-      const Rd = rossbyRadius();
-      if (isFinite(Rd) && Rd < 0.6 * ny * RO.dxm) {
-        const cx = X(RO.x0 / RO.dxm), cy = Y(RO.y0 / RO.dxm), rr = Rd / RO.dxm / nx * R.w;
-        c.setLineDash([6 * dpr, 6 * dpr]); c.strokeStyle = css('--buoy'); c.lineWidth = 2 * dpr;
-        c.beginPath(); c.arc(cx, cy, rr, 0, 2 * Math.PI); c.stroke(); c.setLineDash([]);
-        c.fillStyle = css('--buoy'); c.textAlign = 'center';
-        c.fillText('radio de Rossby', cx, cy + rr + fs * 0.9 < R.y + R.h - fs ? cy + rr + fs * 0.9 : cy - rr - fs * 0.9);
+      // spots with almost no tide (once a full tide has been measured)
+      if (g.hasRange) {
+        for (let m = 0; m < 2; m++) {
+          const q = quietSpot(m); if (!q.quiet) continue;
+          c.strokeStyle = css('--buoy'); c.fillStyle = css('--buoy'); c.lineWidth = 2.5 * dpr;
+          if (RO.earth === 0) {
+            c.setLineDash([7 * dpr, 6 * dpr]); c.beginPath(); c.moveTo(X(q.i + 0.5), Y(rows)); c.lineTo(X(q.i + 0.5), Y(0)); c.stroke(); c.setLineDash([]);
+          } else {
+            c.beginPath(); c.arc(X(q.i + 0.5), Y(q.j + 0.5), 7 * dpr, 0, 2 * Math.PI); c.stroke();
+            c.beginPath(); c.arc(X(q.i + 0.5), Y(q.j + 0.5), 2 * dpr, 0, 2 * Math.PI); c.fill();
+          }
+          if (m === 0) {
+            c.textAlign = 'center';
+            const below = Y(0) + fs * 0.9 < R.y + R.h - 4 * dpr;
+            c.fillText(RO.earth === 0 ? 'línea casi sin marea' : 'punto casi sin marea', X(q.i + 0.5), below ? Y(0) + fs * 0.9 : Y(q.j + 0.5) + fs * 1.3);
+          }
+        }
       }
+      // buoy on the shore, facing the first quiet spot
+      const bx = X(nodeI(0) + 0.5), by = Y(rows - 0.5);
+      c.fillStyle = css('--warn'); c.strokeStyle = '#0a1822'; c.lineWidth = 2 * dpr;
+      c.beginPath(); c.arc(bx, by, 6 * dpr, 0, 2 * Math.PI); c.fill(); c.stroke();
+      c.fillStyle = '#2b2416'; c.textAlign = 'center';
+      if (Y(rows) - R.y > fs * 1.3) c.fillText('boya', bx, Y(rows) - fs * 0.8);
+      // labels
+      c.fillStyle = 'rgba(233, 242, 244, 0.92)'; c.textAlign = 'left';
+      if (rows > 18) { c.fillText('océano', R.x + 10 * dpr, Y(rows / 2) - fs * 0.7); c.fillText('→ entra la marea', R.x + 10 * dpr, Y(rows / 2) + fs * 0.7); }
+      c.fillStyle = '#2b2416'; c.textAlign = 'right';
+      if (R.y + R.h - Y(0) > fs * 2.6) c.fillText('tierra', X(NXG) - 10 * dpr, R.y + R.h - fs * 0.9);
       // scale bar
-      const barKm = 50, bw = barKm * 1000 / RO.dxm / nx * R.w, bx = R.x + R.w - bw - 16 * dpr, by = R.y + R.h - 18 * dpr;
-      c.strokeStyle = 'rgba(233, 242, 244, 0.85)'; c.lineWidth = 2 * dpr;
-      c.beginPath(); c.moveTo(bx, by - 5 * dpr); c.lineTo(bx, by); c.lineTo(bx + bw, by); c.lineTo(bx + bw, by - 5 * dpr); c.stroke();
-      c.fillStyle = 'rgba(233, 242, 244, 0.9)'; c.textAlign = 'center';
-      c.font = `700 ${Math.round(fs * 0.8)}px ${css('--f-body')}`;
-      c.fillText(barKm + ' km', bx + bw / 2, by - fs * 0.75);
+      const bar = WAVES[RO.wave].bar, bw = bar / lambdaKm() / DX / nx * R.w, sx = X(NXG) - bw - 14 * dpr, sy = Y(0) - 12 * dpr;
+      c.strokeStyle = 'rgba(233, 242, 244, 0.9)'; c.lineWidth = 2 * dpr;
+      c.beginPath(); c.moveTo(sx, sy - 5 * dpr); c.lineTo(sx, sy); c.lineTo(sx + bw, sy); c.lineTo(sx + bw, sy - 5 * dpr); c.stroke();
+      c.fillStyle = 'rgba(233, 242, 244, 0.95)'; c.textAlign = 'center'; c.font = `700 ${Math.round(fs * 0.8)}px ${css('--f-body')}`;
+      if (rows > 14) c.fillText(bar + ' km', sx + bw / 2, sy - fs * 0.7);
     }
     function readout() {
       const Ro = rossby();
       $('#ro-val').textContent = isFinite(Ro) ? (Ro >= 10 ? Ro.toFixed(0) : Ro.toFixed(2)) : '∞';
-      needle(isFinite(Ro) ? Ro : 20); setRegime(isFinite(Ro) ? Ro : 99);
-      const m = clamp(sw.volume(RO.x0, RO.y0, 2 * RO.Lkm * 1000) / RO.V0, 0, 1);
-      RO.trap += (m - RO.trap) * 0.15;
-      const pct = Math.round(RO.trap * 100);
-      $('#ro-trap').style.width = pct + '%'; $('#ro-trap-out').textContent = pct + ' %';
-      const days = (sw.t - (RO.tDrop || 0)) / 86400;
-      const turn = RO.lat === 0 ? 'sin desvío' : RO.south ? 'desvío a la izquierda ↺' : 'desvío a la derecha ↻';
-      $('#ro-time').innerHTML = `<span class="arrow">día ${days.toFixed(1)}</span> · ${turn}`;
+      needle(isFinite(Ro) ? Ro : 30); setRegime(Ro);
+      const g = gulf;
+      if (g.hasRange) {
+        const m = clamp(g.rng[(g.ny - 1) * g.nx + nodeI(0)] / (2 * g.A), 0, 1);
+        RO.buoy += (m - RO.buoy) * 0.1;
+        const pct = Math.round(RO.buoy * 100);
+        $('#ro-buoy').style.width = pct + '%'; $('#ro-buoy-out').textContent = pct + ' %';
+      } else { $('#ro-buoy').style.width = '0%'; $('#ro-buoy-out').textContent = '…'; }
+      const ph = g.t % 1, q = Math.cos(2 * Math.PI * ph);
+      const bars = '▮'.repeat(Math.round(Math.abs(q) * 4)) + '▯'.repeat(4 - Math.round(Math.abs(q) * 4));
+      $('#ro-time').innerHTML = `<span class="arrow">${bars}</span> ${q >= 0 ? 'Marea subiendo en la boca' : 'Marea bajando en la boca'} · hora ${(ph * 12.4).toFixed(1)} de 12.4`;
     }
 
     restart();
     return {
-      step, draw, readout, every: 3, reset: restart, lr: '#ro-lat', ud: '#ro-size', udStep: 3,
-      key(k) { if (k === 'n' || k === 'N') { $('#ro-hemis').children[RO.south ? 1 : 0].click(); return true; } return false; },
+      step, draw, readout, every: 3, reset: restart, lr: '#ro-width', ud: '#ro-lat', udStep: 4,
+      key(k) {
+        if (k === 'g' || k === 'G') { $('#ro-earth').children[RO.earth === 0 ? 1 : 0].click(); return true; }
+        if (k === 'o' || k === 'O') { $('#ro-waves').children[1 - RO.wave].click(); return true; }
+        return false;
+      },
       demo: [
-        () => { setRange('#ro-lat', 42); setRange('#ro-size', 30); },
-        () => { setRange('#ro-size', 6); },
-        () => { setRange('#ro-lat', 4); setRange('#ro-size', 25); },
+        () => { setRange('#ro-lat', 42); setRange('#ro-width', 64); $('#ro-earth').children[1].click(); },
+        () => { $('#ro-earth').children[0].click(); },
+        () => { $('#ro-earth').children[1].click(); },
       ],
-      _dbg: { RO, sw, rossby },
+      _dbg: () => ({ Ro: rossby(), t: gulf.t, has: gulf.hasRange, q0: gulf.hasRange ? quietSpot(0) : null, q1: gulf.hasRange ? quietSpot(1) : null, rows: gulf.ny, buoy: RO.buoy, max: Math.max(...gulf.eta), wkm: widthKm(), rdkm: rossbyKm() }),
     };
   },
 });
