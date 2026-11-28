@@ -232,13 +232,17 @@ footer .logos img { height: 56px; }
 
 
 
+
+
 /* escudo UFRO */
+.logo-portada, .logo-ufro-portada { width: clamp(150px, 23vw, 270px); }
 .logo-ufro-portada {
-  width: clamp(140px, 19vw, 220px); height: auto; flex-shrink: 0;
-  background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 10px 34px rgba(0,0,0,.35);
+  aspect-ratio: 1; height: auto; flex-shrink: 0; object-fit: cover; box-sizing: border-box;
+  background: #003a6c; border-radius: 50%; border: clamp(13px, 2vw, 24px) solid #fff; box-shadow: 0 10px 34px rgba(0,0,0,.35);
 }
 @media (max-width: 700px) {
   .portada-fila { position: relative; }
-  .logo-ufro-portada { position: absolute; top: 0; left: 150px; width: 130px; padding: 10px; border-radius: 16px; }
+  .logo-portada { width: 130px; }
+  .logo-ufro-portada { position: absolute; top: 0; left: 150px; width: 130px; border-width: 11px; }
 }
 /* fin escudo UFRO */
