@@ -99,12 +99,12 @@ function buildGauge(box, opt) {
 // ==================================================================
 // Para agregar un módulo: una línea aquí + un archivo en modulos/ que llame a Lab.register(id, { html, init }).
 // init() devuelve { step(ms), draw(), readout(), every, reset(), lr, ud, key(k), demo: [fn, ...] }.
-const LAB_VERSION = '2026-11-27';
+const LAB_VERSION = '2026-12-02';
 const LAB_MODS = [
   { id: 're', slug: 'remolinos', name: 'Remolinos',       files: ['modulos/remolinos.js'],                  demo: 4 },
   { id: 'iw', slug: 'olas',      name: 'Olas escondidas', files: ['modulos/capas.js', 'modulos/olas.js'],   demo: 3 },
   { id: 'ri', slug: 'mezcla',    name: '¿Se mezcla?',     files: ['modulos/capas.js', 'modulos/mezcla.js'], demo: 3 },
-  { id: 'ro', slug: 'rossby',    name: 'La Tierra gira',  files: ['modulos/rossby.js'],                     demo: 3 },
+  { id: 'wd', slug: 'viento',    name: 'Viento',          files: ['modulos/capas.js', 'modulos/viento.js'], demo: 3 },
 ];
 const Lab = {
   defs: {}, api: {}, active: null, paused: false,
