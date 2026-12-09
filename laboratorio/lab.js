@@ -102,10 +102,10 @@ function buildGauge(box, opt) {
 const LAB_VERSION = '2026-12-02b';
 const LAB_MODS = [
   { id: 're', slug: 'remolinos', name: 'Remolinos',       files: ['modulos/remolinos.js'],                  demo: 4 },
-  { id: 'iw', slug: 'olas',      name: 'Olas escondidas', files: ['modulos/capas.js', 'modulos/olas.js'],   demo: 3 },
-  { id: 'ri', slug: 'mezcla',    name: '¿Se mezcla?',     files: ['modulos/capas.js', 'modulos/mezcla.js'], demo: 3 },
-  { id: 'wd', slug: 'viento',    name: 'Viento',          files: ['modulos/capas.js', 'modulos/viento.js'], demo: 3 },
-  { id: 'up', slug: 'surgencia', name: 'Surgencia',       files: ['modulos/capas.js', 'modulos/surgencia.js'], demo: 3 },
+  { id: 'iw', slug: 'olas',      name: 'Ondas internas', files: ['modulos/capas.js', 'modulos/olas.js'],   demo: 3 },
+  { id: 'ri', slug: 'mezcla',    name: 'Mezcla',     files: ['modulos/capas.js', 'modulos/mezcla.js'], demo: 3 },
+  { id: 'wd', slug: 'viento',    name: 'Viento en fiordos',          files: ['modulos/capas.js', 'modulos/viento.js'], demo: 3 },
+  { id: 'up', slug: 'surgencia', name: 'Surgencia costera',       files: ['modulos/capas.js', 'modulos/surgencia.js'], demo: 3 },
 ];
 const Lab = {
   defs: {}, api: {}, active: null, paused: false,

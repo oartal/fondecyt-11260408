@@ -165,7 +165,7 @@ body { margin: 0; }
 .iconbtn.fs { font-size: 20px; line-height: 1; padding: 7px 11px; }
 footer a.credit { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 footer a.credit:hover { color: var(--buoy); }
-@media (min-width: 701px) and (max-width: 1340px) {
+@media (min-width: 701px) and (max-width: 1420px) {
   header { gap: 12px; }
   .brand h1 { font-size: 22px; }
   .brand span { font-size: 12px; }
