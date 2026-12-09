@@ -158,10 +158,12 @@ body { margin: 0; }
 .brand a { color: inherit; text-decoration: none; }
 .loading { align-self: center; justify-self: center; color: var(--muted); font: 600 18px var(--f-body); }
 /* enlace al proyecto */
-.brand a.inicio { color: var(--buoy); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.brand a.inicio:hover { color: var(--fg); }
+.brand.con-logo { flex-direction: row; align-items: center; gap: 12px; }
+.brand-txt { display: flex; flex-direction: column; min-width: 0; }
+.brand a.inicio { display: block; flex: none; border-radius: 50%; line-height: 0; }
+.brand a.inicio img { width: 52px; height: 52px; display: block; border-radius: 50%; transition: transform .15s; }
+.brand a.inicio:hover img { transform: scale(1.07); }
 .brand a.inicio:focus-visible, footer a.credit:focus-visible { outline: 3px solid var(--buoy); outline-offset: 2px; }
-.brand .sep { font-style: normal; }
 .iconbtn.fs { font-size: 20px; line-height: 1; padding: 7px 11px; }
 footer a.credit { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 footer a.credit:hover { color: var(--buoy); }
@@ -169,8 +171,9 @@ footer a.credit:hover { color: var(--buoy); }
   header { gap: 12px; }
   .brand h1 { font-size: 22px; }
   .brand span { font-size: 12px; }
+  .brand a.inicio img { width: 44px; height: 44px; }
   .tabs { gap: 6px; }
   .tab { font-size: 14px; padding: 6px 11px 6px 6px; gap: 7px; }
 }
-:fullscreen .brand a.inicio, :fullscreen .brand .sep { display: none; }
+:fullscreen .brand a.inicio { pointer-events: none; }
 /* fin enlace al proyecto */
