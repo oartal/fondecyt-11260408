@@ -246,3 +246,16 @@ footer .logos img { height: 56px; }
   .logo-ufro-portada { position: absolute; top: 0; left: 150px; width: 130px; border-width: 11px; }
 }
 /* fin escudo UFRO */
+
+/* botón de idioma */
+.barra nav a.idioma {
+  display: inline-block; padding: .12rem .75rem; border-radius: 99px;
+  border: 1.5px solid var(--dulce); color: #fff; font-weight: 600; white-space: nowrap;
+}
+.barra nav a.idioma:hover { background: var(--dulce); border: 1.5px solid var(--dulce); color: var(--mar-profundo); }
+.barra nav a:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+@media (max-width: 600px) {
+  .barra .contenedor { padding-top: .45rem; padding-bottom: .55rem; row-gap: .3rem; }
+  .barra nav a:first-child { margin-left: 0; }
+}
+/* fin botón de idioma */

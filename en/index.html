@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jumps, waves and eddies in the Chiloé Inland Sea · Fondecyt 11260408</title>
+  <meta name="description" content="Fondecyt de Iniciación project 11260408 (ANID, UFRO) on turbulence, mixing and internal hydraulic jumps in the Desertores Channel, Chiloé Inland Sea, using the non-hydrostatic CROCO model.">
+  <link rel="alternate" hreflang="es" href="https://oartal.github.io/fondecyt-11260408/">
+  <link rel="alternate" hreflang="en" href="https://oartal.github.io/fondecyt-11260408/en/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="../estilo.css?v=202612161200">
+</head>
+<body>
+
+<header class="barra">
+  <div class="contenedor">
+    <a class="marca" href="index.html">Desertores <span>· Fondecyt 11260408</span></a>
+    <nav>
+      <a href="index.html" aria-current="page">Project</a>
+      <a href="../laboratorio/" hreflang="es">Lab</a>
+      <a href="../difusion/" hreflang="es">Outreach</a>
+      <a class="idioma" href="../index.html" hreflang="es" lang="es" title="Ver esta página en español">Español</a>
+    </nav>
+  </div>
+</header>
+
+<div class="portada">
+  <div class="contenedor portada-fila">
+    <img class="logo-ufro-portada" src="../img/escudo-ufro.png?v=20261128180105" alt="Universidad de La Frontera">
+    <div class="portada-texto">
+    <span class="etiqueta">Fondecyt de Iniciación 2026–2029 · Universidad de La Frontera</span>
+    <h1>Jumps, waves and eddies in the Chiloé Inland Sea</h1>
+    <p class="bajada">We study how the tide mixes fresh water and seawater in the channels of the Chiloé Inland Sea, using numerical models that resolve the vertical motion of the ocean.</p>
+    <p class="titulo-oficial">Project title: <em>Understanding Water Column Stability in a Semi-Enclosed System Using a Non-Hydrostatic Approach</em></p>
+  </div>
+    <img class="logo-portada" src="../img/logo-grande.png" alt="Project logo">
+  </div>
+
+  <!-- Simplified sketch: two-layer flow over a sill -->
+  <svg viewBox="0 0 1000 300" role="img" aria-labelledby="esq-titulo esq-desc">
+    <title id="esq-titulo">Sketch of an internal hydraulic jump</title>
+    <desc id="esq-desc">The tide pushes two layers of water over a submarine sill. The dense layer plunges on the lee side, jumps abruptly and forms waves and eddies that mix the water.</desc>
+    <!-- capa superior (agua dulce/salobre) -->
+    <rect x="0" y="40" width="1000" height="260" fill="#9fd8df"/>
+    <!-- capa inferior (agua de mar densa) -->
+    <path fill="#1f6f8b" d="M0,120 C170,120 330,116 440,108 C490,104 520,125 545,165 C565,195 585,205 605,200 C620,196 630,160 655,150 C690,140 715,165 745,168 C775,171 795,148 830,148 C860,148 880,162 915,160 C950,158 975,152 1000,152 L1000,300 L0,300 Z"/>
+    <!-- fondo con umbral -->
+    <path fill="#2b2620" d="M0,300 L0,282 C170,277 320,258 400,228 C440,212 465,203 490,206 C530,213 580,246 660,270 C750,290 880,292 1000,288 L1000,300 Z"/>
+    <!-- superficie -->
+    <path d="M0,40 Q25,35 50,40 T100,40 T150,40 T200,40 T250,40 T300,40 T350,40 T400,40 T450,40 T500,40 T550,40 T600,40 T650,40 T700,40 T750,40 T800,40 T850,40 T900,40 T950,40 T1000,40" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <!-- remolinos en el salto -->
+    <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85">
+      <path d="M612,186 a10,10 0 1,1 12,10 a5,5 0 1,1 -4,-7"/>
+      <path d="M640,168 a12,12 0 1,1 14,12 a6,6 0 1,1 -5,-8"/>
+      <path d="M668,186 a9,9 0 1,1 11,9 a4,4 0 1,1 -3,-6"/>
+    </g>
+    <!-- flecha de marea -->
+    <g fill="#0b2a3c">
+      <rect x="150" y="66" width="120" height="6" rx="3"/>
+      <path d="M270,58 L292,69 L270,80 Z"/>
+    </g>
+    <g class="rotulos" font-family="Source Sans 3, Segoe UI, sans-serif" font-size="24" font-weight="600">
+      <text x="305" y="78" fill="#0b2a3c">tide</text>
+      <text x="24" y="100" fill="#0b2a3c">fresh water (light)</text>
+      <text x="24" y="200" fill="#ffffff">seawater (dense)</text>
+      <text x="400" y="262" fill="#ffffff">sill</text>
+      <text x="560" y="104" fill="#0b2a3c">internal jump</text>
+      <text x="790" y="126" fill="#0b2a3c">waves</text>
+      <text x="640" y="232" fill="#ffffff">mixing</text>
+    </g>
+    <line class="rotulos" x1="620" y1="112" x2="638" y2="152" stroke="#0b2a3c" stroke-width="2.5"/>
+  </svg>
+  <p class="leyenda-movil contenedor">The tide pushes seawater (dense, dark blue) over a sill. Behind it, the water plunges, jumps and forms waves and eddies that mix the layers.</p>
+</div>
+
+<main>
+  <section id="resumen">
+    <div class="contenedor"><div class="intro">
+      <h2>The project in brief</h2>
+      <p>The Chiloé Inland Sea, in northern Chilean Patagonia, is a semi-enclosed system where fresh water from rivers, rain and glaciers meets salt water from the Pacific. The two do not mix easily. The lighter water stays on top and the denser water below, like oil and water in a glass.</p>
+      <p>In narrow channels with submarine sills, such as the <strong>Desertores Channel</strong>, the tide pushes these layers hard. The dense water plunges behind the sill and then suddenly "jumps", forming internal waves and eddies that mix the water column. What happens within those few kilometers controls how much water, oxygen and nutrients are exchanged between the northern and southern basins.</p>
+      <p>The models used in the area today assume that vertical motion is small (the <em>hydrostatic approximation</em>). In an internal jump that assumption can fail. We therefore use the <strong>non-hydrostatic</strong> version of the <strong>CROCO</strong> model, with twin simulations that compare both approaches at resolutions down to 25&nbsp;m, to understand how turbulence and mixing change between spring and neap tides.</p>
+    </div>
+  </div>
+  </section>
+
+  <section id="sociedad">
+    <div class="contenedor">
+      <h2>Why does it matter to society?</h2>
+      <p class="intro">The Chiloé Inland Sea supports a large share of Chile's aquaculture and many coastal communities. Managing it well requires understanding how its water moves and mixes.</p>
+      <div class="tarjetas">
+        <article class="tarjeta">
+          <div class="icono" aria-hidden="true">🐟</div>
+          <h3>Aquaculture and fish health</h3>
+          <p>Circulation determines where viruses, parasites and waste travel between farms. Knowing it better helps to design health management areas.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="icono" aria-hidden="true">🦠</div>
+          <h3>Harmful algal blooms</h3>
+          <p>The 2016 blooms and the one in Comau Fjord caused mass mortality of fish and shellfish. Stratification and mixing influence when and where blooms appear.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="icono" aria-hidden="true">🫧</div>
+          <h3>Oxygen at depth</h3>
+          <p>Mixing at the sills renews the deep water. If it fails, low-oxygen zones that harm marine life can develop.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="icono" aria-hidden="true">⚡</div>
+          <h3>Tidal energy</h3>
+          <p>Channels with strong currents are candidates for tidal power. Knowing how turbulence behaves is key to assessing them.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="impacto">
+    <div class="contenedor">
+      <h2>Expected impact</h2>
+      <ul class="impacto">
+        <li><strong>Better models.</strong> A practical criterion for knowing when an ocean model needs to be non-hydrostatic, applicable to other fjords and estuaries around the world.</li>
+        <li><strong>Tools for management.</strong> More realistic simulations of mixing and transport that can feed forecasting systems and dispersion studies in Patagonia.</li>
+        <li><strong>Training.</strong> Undergraduate and graduate theses in ocean modeling at Universidad de La Frontera.</li>
+        <li><strong>Open, accessible science.</strong> An interactive lab, short videos and materials for schools and communities, so that anyone can understand the physics of the sea where they live.</li>
+      </ul>
+      <p class="nota-pie">First associated paper: Artal et al. (2026), <a href="https://doi.org/10.1016/j.ecss.2026.110142">Spring–neap variability of water column mixing and internal hydraulic control in a Chilean Patagonian channel</a>, <em>Estuarine, Coastal and Shelf Science</em>.</p>
+    </div>
+  </section>
+
+  <section id="explora">
+    <div class="contenedor">
+      <h2>Explore</h2>
+      <div class="puertas">
+        <a class="puerta lab" href="../laboratorio/" hreflang="es">
+          <span class="flecha" aria-hidden="true">→</span>
+          <h3>Ocean Physics Lab</h3>
+          <p>Play with the water in interactive modules on eddies, internal waves and the Richardson number. Available in Spanish.</p>
+        </a>
+        <a class="puerta dif" href="../difusion/" hreflang="es">
+          <span class="flecha" aria-hidden="true">→</span>
+          <h3>Outreach</h3>
+          <p>Videos, project mascots, school materials and activities such as Somos UFRO. Available in Spanish.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="equipo">
+    <div class="contenedor"><div class="intro">
+      <h2>Team</h2>
+      <p><strong>Osvaldo Artal</strong>, principal investigator. Departamento de Ingeniería en Obras Civiles, Universidad de La Frontera, Temuco, Chile.</p>
+      <p>Contact: <a href="mailto:osvaldo.artal@ufrontera.cl">osvaldo.artal@ufrontera.cl</a></p>
+      <p class="perfiles">
+        <a href="https://www.researchgate.net/profile/Osvaldo-Artal">ResearchGate</a>
+        <a href="https://scholar.google.com/citations?user=Lv9Slc4AAAAJ&amp;hl=en">Google Scholar</a>
+        <a href="https://orcid.org/0000-0003-1890-9688">ORCID</a>
+        <a href="https://www.linkedin.com/in/osvaldo-artal-80723235/">LinkedIn</a>
+      </p>
+    </div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="contenedor">
+    <div class="logos">
+      <img src="../img/logo-ufro.png" alt="Universidad de La Frontera" onerror="this.style.display='none'">
+      <img src="../img/logo-proyecto.png" alt="Project logo" onerror="this.style.display='none'">
+      <img src="../img/logo-anid.png" alt="ANID" onerror="this.style.display='none'">
+    </div>
+    <p>This project is funded by Chile's National Agency for Research and Development (ANID) through Fondecyt de Iniciación project No. 11260408.</p>
+  </div>
+</footer>
+
+<script src="../contador.js?v=202612091610" defer></script>
+</body>
+</html>
