@@ -6,7 +6,7 @@
   <title>Difusión · Fondecyt 11260408</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="../estilo.css?v=202611281748">
+  <link rel="stylesheet" href="../estilo.css?v=202612211300">
 </head>
 <body>
 
@@ -17,6 +17,7 @@
       <a href="../index.html">Proyecto</a>
       <a href="../laboratorio/">Laboratorio</a>
       <a href="./" aria-current="page">Difusión</a>
+      <a href="../kids/">ZonaKids</a>
     </nav>
   </div>
 </header>
@@ -24,7 +25,7 @@
 <div class="cabecera-pagina">
   <div class="contenedor">
     <h1>Difusión</h1>
-    <p>La ciencia del proyecto contada para todos: videos cortos, mascotas, material para colegios y las actividades donde hemos estado.</p>
+    <p>La ciencia del proyecto contada para todos: un video, notas cortas, material para descargar y las actividades donde hemos estado.</p>
   </div>
 </div>
 
@@ -35,43 +36,28 @@
       <p class="intro">Un video corto sobre los saltos que ocurren bajo la superficie del Canal Desertores.</p>
       <video src="video/el-mar-tambien-tiene-saltos.mp4" controls preload="metadata" playsinline
              poster="video/portada.jpg"
-             style="width:100%;border-radius:12px;background:#0b2a3c;display:block"></video>
+             style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#0b2a3c;display:block"></video>
     </div>
   </section>
 
-  <section id="crocodilo">
+  <section id="notas">
     <div class="contenedor">
-      <h2>Crocodilo Modelini</h2>
-      <p class="intro">Mitad cocodrilo, mitad computador. Lleva el nombre de CROCO, el modelo con que simulamos el océano.</p>
-      <video src="video/crocodilo-modelini.mp4" poster="../img/crocodilo-modelini.png" controls preload="metadata" playsinline
-             style="width:100%;max-height:80vh;object-fit:contain;border-radius:12px;background:#0b2a3c;display:block"></video>
-    </div>
-  </section>
-
-  <section id="pinguino">
-    <div class="contenedor">
-      <h2>Pingüino Estratificato</h2>
-      <p class="intro">Lleva en la panza dos capas de agua: la liviana arriba y la densa abajo.</p>
-      <video src="video/pinguino-estratificato.mp4" poster="../img/pinguino-estratificato.png" controls preload="metadata" playsinline
-             style="width:100%;max-height:80vh;object-fit:contain;border-radius:12px;background:#0b2a3c;display:block"></video>
-    </div>
-  </section>
-
-  <section id="actividades">
-    <div class="contenedor">
-      <h2>Actividades</h2>
-      <ul class="impacto">
-        <li><strong>Curso MPAS-SUR 2026, Universidad de Valparaíso, 27 al 29 de octubre de 2026.</strong> Curso de capacitación avanzada en modelación atmosférica y climática con MPAS/MONAN, con clases de investigadores del INPE (Brasil) y sesiones prácticas de configuración, ejecución y análisis de simulaciones.</li>
-        <li><strong>Congreso DOCA 2026, Viña del Mar, 24 de noviembre de 2026.</strong> Charla “Hydrostatic versus nonhydrostatic modeling of internal hydraulic transitions and lee waves in a stratified tidal channel” (Artal, Sepúlveda y Saldías) en el 8º Congreso de Oceanografía Física, Meteorología y Clima del Pacífico Sur Oriental. <a href="material/resumen-doca-2026.pdf">Leer el resumen (PDF)</a></li>
-        <li><strong>Somos UFRO, noviembre 2026.</strong> Stand con el Laboratorio de Física del Océano para estudiantes de 10 a 18 años.</li>
-      </ul>
+      <h2>Notas cortas</h2>
+      <p class="intro">Explicaciones breves, con un esquema, sobre los procesos que estudiamos.</p>
+      <div class="notas">
+        <a class="nota" href="notas/salto-interno.html">
+          <img src="notas/salto-interno.svg" alt="" loading="lazy">
+          <span class="nota-texto"><small>Nota N° 1</small><strong>¿Qué es un salto hidráulico interno?</strong>
+          <span>Cómo la marea forma saltos, remolinos y ondas bajo la superficie.</span></span>
+        </a>
+      </div>
     </div>
   </section>
 
   <section id="material">
     <div class="contenedor">
       <h2>Material para descargar</h2>
-      <p class="intro">Para profesores, colegios y quien quiera usarlo. Para imprimir y compartir.</p>
+      <p class="intro">Para profesores, colegios y quien quiera usarlo. Para imprimir y compartir. Los stickers y las historietas están en <a href="../kids/">ZonaKids</a>.</p>
       <div class="archivos">
         <a class="archivo" href="material/poster.pdf" download>
           <span class="archivo-icono">PDF</span>
@@ -93,26 +79,18 @@
           <span class="archivo-texto"><strong>Marcapáginas</strong><small>2.0 MB</small></span>
           <span class="archivo-bajar">Descargar ↓</span>
         </a>
-        <a class="archivo" href="material/stickers.png" download>
-          <span class="archivo-icono">PNG</span>
-          <span class="archivo-texto"><strong>Stickers</strong><small>1.6 MB</small></span>
-          <span class="archivo-bajar">Descargar ↓</span>
-        </a>
       </div>
     </div>
   </section>
 
-  <section id="notas">
+  <section id="actividades">
     <div class="contenedor">
-      <h2>Notas cortas</h2>
-      <p class="intro">Explicaciones breves, con un esquema, sobre los procesos que estudiamos.</p>
-      <div class="notas">
-        <a class="nota" href="notas/salto-interno.html">
-          <img src="notas/salto-interno.svg" alt="" loading="lazy">
-          <span class="nota-texto"><small>Nota N° 1</small><strong>¿Qué es un salto hidráulico interno?</strong>
-          <span>Cómo la marea forma saltos, remolinos y ondas bajo la superficie.</span></span>
-        </a>
-      </div>
+      <h2>Actividades</h2>
+      <ul class="impacto">
+        <li><strong>Curso MPAS-SUR 2026, Universidad de Valparaíso, 27 al 29 de octubre de 2026.</strong> Curso de capacitación avanzada en modelación atmosférica y climática con MPAS/MONAN, con clases de investigadores del INPE (Brasil) y sesiones prácticas de configuración, ejecución y análisis de simulaciones.</li>
+        <li><strong>Congreso DOCA 2026, Viña del Mar, 24 de noviembre de 2026.</strong> Charla “Hydrostatic versus nonhydrostatic modeling of internal hydraulic transitions and lee waves in a stratified tidal channel” (Artal, Sepúlveda y Saldías) en el 8º Congreso de Oceanografía Física, Meteorología y Clima del Pacífico Sur Oriental. <a href="material/resumen-doca-2026.pdf">Leer el resumen (PDF)</a></li>
+        <li><strong>Somos UFRO, noviembre 2026.</strong> Stand con el Laboratorio de Física del Océano para estudiantes de 10 a 18 años.</li>
+      </ul>
     </div>
   </section>
 </main>

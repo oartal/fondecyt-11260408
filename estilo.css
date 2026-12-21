@@ -259,3 +259,19 @@ footer .logos img { height: 56px; }
   .barra nav a:first-child { margin-left: 0; }
 }
 /* fin botón de idioma */
+
+/* ZonaKids */
+.puerta.kids { background: var(--salobre); }
+.personajes { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-top: 1.5rem; }
+.personaje { background: #fff; border: 1px solid var(--borde); border-radius: 16px; overflow: hidden; }
+.personaje img { display: block; width: 100%; height: auto; background: #0b2a3c; }
+.personaje div { padding: 1rem 1.2rem 1.3rem; }
+.personaje h3 { font-size: 1.35rem; color: var(--mar-profundo); margin-bottom: .3rem; }
+.personaje p { margin: 0; font-size: 1.08rem; }
+.historieta { display: block; max-width: 640px; margin: 1.5rem auto 1rem; }
+.historieta img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 8px 26px rgba(11,42,60,.25); }
+.centro { text-align: center; }
+.video-kids { width: 100%; aspect-ratio: 16/9; max-height: 80vh; object-fit: contain; border-radius: 12px; background: #0b2a3c; display: block; margin-top: 1rem; }
+.video-kids + h3 { margin-top: 2rem; }
+.stickers img { display: block; width: 100%; max-width: 760px; height: auto; margin: 1.2rem auto; border-radius: 12px; border: 1px solid var(--borde); }
+/* fin ZonaKids */
