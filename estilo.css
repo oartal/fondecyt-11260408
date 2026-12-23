@@ -268,8 +268,28 @@ footer .logos img { height: 56px; }
 .personaje div { padding: 1rem 1.2rem 1.3rem; }
 .personaje h3 { font-size: 1.35rem; color: var(--mar-profundo); margin-bottom: .3rem; }
 .personaje p { margin: 0; font-size: 1.08rem; }
-.historieta { display: block; max-width: 640px; margin: 1.5rem auto 1rem; }
-.historieta img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 8px 26px rgba(11,42,60,.25); }
+/* estante de historietas */
+.estante { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem 1.4rem; }
+.tapa { display: block; text-decoration: none; color: var(--tinta); }
+.tapa img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 18px rgba(11,42,60,.22); transition: transform .15s ease, box-shadow .15s ease; }
+.tapa:hover img, .tapa:focus-visible img { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 12px 26px rgba(11,42,60,.3); }
+.tapa-num { display: inline-block; margin-top: .8rem; padding: .1rem .55rem; border-radius: 999px; background: var(--acento); color: #fff; font-size: .8rem; font-weight: 700; }
+.tapa strong { display: block; margin-top: .35rem; line-height: 1.25; }
+.tapa-texto { display: block; margin-top: .25rem; color: var(--suave); font-size: .92rem; line-height: 1.35; }
+@media (max-width: 640px) { .estante { grid-template-columns: repeat(2, 1fr); gap: 1.3rem .9rem; } .tapa-texto { display: none; } }
+.visor { width: min(760px, 100vw - 1rem); height: calc(100dvh - 1rem); max-width: none; max-height: none; padding: 0; border: 0; border-radius: 14px; background: var(--arena); color: var(--tinta); overflow: hidden; }
+.visor[open] { display: flex; flex-direction: column; }
+.visor::backdrop { background: rgba(11,42,60,.8); }
+.visor-barra, .visor-pie { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .6rem .8rem; background: #fff; }
+.visor-barra { border-bottom: 1px solid var(--borde); }
+.visor-pie { border-top: 1px solid var(--borde); }
+.visor-hoja { flex: 1; min-height: 0; overflow-y: auto; padding: .8rem; }
+.visor-hoja img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.visor button { font: inherit; font-weight: 600; color: var(--mar); background: transparent; border: 2px solid var(--mar); border-radius: 10px; padding: .5rem .8rem; cursor: pointer; }
+.visor button:disabled { opacity: .3; cursor: default; }
+.visor .visor-cerrar { border: 0; font-size: 1.2rem; padding: .2rem .6rem; }
+.visor-pie .boton { padding: .55rem .9rem; font-size: .92rem; text-align: center; }
+@media (max-width: 640px) { .visor .solo-pc { display: none; } .visor-pie button, .visor-pie .boton { padding: .5rem 1.1rem; } }
 .centro { text-align: center; }
 .video-kids { width: 100%; aspect-ratio: 16/9; max-height: 80vh; object-fit: contain; border-radius: 12px; background: #0b2a3c; display: block; margin-top: 1rem; }
 .video-kids + h3 { margin-top: 2rem; }
